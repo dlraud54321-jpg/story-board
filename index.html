@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스토리 수사 보드</title>
+<meta name="description" content="인물 관계도, 사건 타임라인, 떡밥을 코르크 보드에 핀으로 꽂아 정리하는 스토리 작가용 수사 보드. 여러 사람이 함께 실시간으로 편집할 수 있어요.">
+<meta name="theme-color" content="#21160e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>스토리 <span>수사</span> 보드</h1>
+  <div class="hgrp">
+    <select id="board-sel" aria-label="스토리 선택"></select>
+    <button class="hbtn" id="menu-btn" type="button">관리</button>
+    <button class="hbtn" id="share-btn" type="button" hidden>공유</button>
+  </div>
+  <nav class="tabs" aria-label="보기">
+    <a href="#board" data-tab="board">보드</a>
+    <a href="#timeline" data-tab="timeline">타임라인</a>
+    <a href="#cast" data-tab="cast">인물 사전</a>
+  </nav>
+  <input id="q" type="search" placeholder="이름·진영·사건 찾기" aria-label="찾기">
+  <span class="grow"></span>
+  <button class="hbtn" id="acct-btn" type="button" hidden>계정</button>
+</header>
+
+<main>
+  <section id="v-board" class="view">
+    <div id="wall" class="cork">
+      <div id="plane"><svg id="strings" aria-hidden="true"></svg><div id="tags"></div><div id="cards"></div></div>
+    </div>
+    <div class="chipbar" id="chipbar"></div>
+    <div class="empty" id="empty" hidden>
+      <h2>빈 수사 보드</h2>
+      <p>인물·사건·장소·떡밥을 카드로 꽂고, 카드 위의 압정을 끌어 다른 카드에 놓으면 실로 이어져요. 사진은 카드에 끌어다 놓으면 붙어요.</p>
+      <div class="row">
+        <button class="pbtn red" type="button" data-add="person">인물 꽂기</button>
+        <button class="pbtn" type="button" data-add="event">사건 꽂기</button>
+        <button class="pbtn ghost" type="button" id="sample-btn">예시 스토리 불러오기</button>
+      </div>
+    </div>
+    <div class="dock" role="toolbar" aria-label="보드 도구">
+      <button type="button" data-add="person"><span class="dot" style="background:#d42a24"></span>인물</button>
+      <button type="button" data-add="event"><span class="dot" style="background:#7aa6d6"></span>사건</button>
+      <button type="button" data-add="place"><span class="dot" style="background:#7d8b82"></span>장소·사진</button>
+      <button type="button" data-add="note"><span class="dot" style="background:#ffe066"></span>떡밥 메모</button>
+      <span class="sep"></span>
+      <button type="button" id="z-out" aria-label="축소">−</button>
+      <button type="button" id="z-fit">전체 보기</button>
+      <button type="button" id="z-in" aria-label="확대">+</button>
+      <span class="sep"></span>
+      <button type="button" id="undo-btn" disabled>되돌리기</button>
+    </div>
+  </section>
+
+  <section id="v-timeline" class="view cork scrollv" hidden>
+    <div class="wrap">
+      <div class="paper-h"><h2>사건 타임라인</h2><p>회차 순서대로. 회차에 3.5처럼 소수점을 쓰면 사이에 끼워 넣을 수 있어요.</p></div>
+      <div class="tl-grid"><div id="tl"></div><aside class="side" id="side"></aside></div>
+    </div>
+  </section>
+
+  <section id="v-cast" class="view cork scrollv" hidden>
+    <div class="wrap">
+      <div class="paper-h"><h2>인물 사전</h2><p>인물마다 관계와 얽힌 사건을 한 장에 모았어요.</p></div>
+      <div class="fchips" id="fchips"></div>
+      <div class="cast" id="cast"></div>
+    </div>
+  </section>
+
+  <aside id="panel" hidden aria-label="카드 편집"></aside>
+</main>
+
+<div id="auth" class="cork" hidden>
+  <form class="card-a" id="auth-form" novalidate>
+    <h2>스토리 <span>수사</span> 보드</h2>
+    <p id="auth-sub">로그인하면 내 스토리와 초대받은 스토리를 볼 수 있어요.</p>
+    <label for="a-email">이메일</label>
+    <input id="a-email" type="email" autocomplete="email" required>
+    <div id="a-pw-wrap"><label for="a-pw">비밀번호 (6자 이상)</label>
+    <input id="a-pw" type="password" autocomplete="current-password" minlength="6" required></div>
+    <div class="row">
+      <button class="pbtn red" type="submit" id="a-login">로그인</button>
+      <button class="pbtn ghost" type="button" id="a-signup">회원가입</button>
+    </div>
+    <button class="lnk" type="button" id="a-forgot">비밀번호를 잊었어요</button>
+    <div class="msg" id="a-msg" hidden></div>
+  </form>
+</div>
+
+<div id="linkpop" hidden role="dialog" aria-label="연결 편집"></div>
+<div id="lb" hidden><img alt=""><button class="x" type="button" aria-label="닫기">×</button></div>
+<div id="dlg" hidden><div class="box" id="dlg-box" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
